@@ -12,3 +12,14 @@ document.querySelectorAll("[data-product]").forEach((button) => {
     window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${message}`, "_blank", "noopener");
   });
 });
+
+const mainPhoto = document.getElementById("gallery-main");
+const thumbs = document.querySelectorAll(".gallery-thumb");
+
+thumbs.forEach((thumb) => {
+  thumb.addEventListener("click", () => {
+    mainPhoto.src = thumb.dataset.src;
+    mainPhoto.alt = thumb.dataset.alt;
+    thumbs.forEach((t) => t.setAttribute("aria-pressed", String(t === thumb)));
+  });
+});
