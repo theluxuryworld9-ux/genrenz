@@ -15,3 +15,4 @@
 .pick-msg{font-size:11px;color:#a12a2a;min-height:16px;margin:0 0 10px}
 @media(max-width:760px){.gallery-note{grid-column:1;grid-row:3}.gallery-thumbs{grid-row:2}}
 .buy-actions .button{margin:0!important;min-height:52px}
+.price-tag{display:inline-block;vertical-align:middle;margin-left:12px;padding:5px 9px;background:#111;color:#f1f1ef;font:700 8px "DM Sans",sans-serif;letter-spacing:.16em}
