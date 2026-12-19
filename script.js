@@ -12,36 +12,57 @@ thumbs.forEach((thumb) => {
 
 // Set this to your payment link (e.g. a Razorpay payment page) to enable checkout.
 const CHECKOUT_URL = "";
-const PRODUCT = { id: "acid-wash-oversized-tee", name: "Acid Wash Oversized Tee", price: 1299, image: "IMG_4710.jpeg" };
+const PRODUCT = { name: "Acid Wash Oversized Tee", price: 1299, image: "IMG_4710.jpeg" };
 const money = (n) => "₹" + n.toLocaleString("en-IN");
-let qty = 0;
-try { qty = Math.max(0, parseInt(localStorage.getItem("genrenz-cart"), 10) || 0); } catch (e) {}
+let lines = [];
+try { const s = JSON.parse(localStorage.getItem("genrenz-cart-v2")); if (Array.isArray(s)) lines = s.filter((l) => l && l.c && l.s && l.q > 0); } catch (e) {}
+let colour = "", size = "";
 
 const drawer = document.getElementById("cart-drawer");
 const overlay = document.getElementById("cart-overlay");
 const msg = document.getElementById("cart-msg");
+const pickMsg = document.getElementById("pick-msg");
 
-function saveCart() { try { localStorage.setItem("genrenz-cart", qty); } catch (e) {} }
+function saveCart() { try { localStorage.setItem("genrenz-cart-v2", JSON.stringify(lines)); } catch (e) {} }
+function count() { return lines.reduce((n, l) => n + l.q, 0); }
 function renderCart() {
-  document.getElementById("cart-count").textContent = qty;
-  document.getElementById("cart-total").textContent = money(qty * PRODUCT.price);
-  document.getElementById("checkout").disabled = qty === 0;
-  document.getElementById("cart-body").innerHTML = qty === 0 ? '<p class="cart-empty">Your cart is empty.</p>' :
-    `<div class="cart-item"><img src="${PRODUCT.image}" alt="${PRODUCT.name}"><div><h3>${PRODUCT.name}</h3><p>${money(PRODUCT.price)}</p><div class="qty"><button type="button" data-q="-1" aria-label="Decrease quantity">−</button><span>${qty}</span><button type="button" data-q="1" aria-label="Increase quantity">+</button></div><button type="button" class="remove" data-q="remove">REMOVE</button></div></div>`;
+  document.getElementById("cart-count").textContent = count();
+  document.getElementById("cart-total").textContent = money(count() * PRODUCT.price);
+  document.getElementById("checkout").disabled = lines.length === 0;
+  document.getElementById("cart-body").innerHTML = lines.length === 0 ? '<p class="cart-empty">Your cart is empty.</p>' :
+    lines.map((l, i) => `<div class="cart-item"><img src="${PRODUCT.image}" alt="${PRODUCT.name}"><div><h3>${PRODUCT.name}</h3><p>${l.c} · ${l.s}<br>${money(PRODUCT.price)}</p><div class="qty"><button type="button" data-i="${i}" data-q="-1" aria-label="Decrease quantity">−</button><span>${l.q}</span><button type="button" data-i="${i}" data-q="1" aria-label="Increase quantity">+</button></div><button type="button" class="remove" data-i="${i}" data-q="remove">REMOVE</button></div></div>`).join("");
 }
 function openCart() { drawer.classList.add("open"); drawer.setAttribute("aria-hidden", "false"); overlay.hidden = false; document.getElementById("cart-close").focus(); }
 function closeCart() { drawer.classList.remove("open"); drawer.setAttribute("aria-hidden", "true"); overlay.hidden = true; msg.textContent = ""; }
-function addToCart() { qty = Math.min(qty + 1, 10); saveCart(); renderCart(); }
+function addToCart() {
+  if (!colour || !size) { pickMsg.textContent = "Please choose a " + (!colour ? "colour" : "size") + "."; return false; }
+  pickMsg.textContent = "";
+  const line = lines.find((l) => l.c === colour && l.s === size);
+  if (line) line.q = Math.min(line.q + 1, 10); else lines.push({ c: colour, s: size, q: 1 });
+  saveCart(); renderCart(); return true;
+}
+function pick(groupId, attr, setter, labelId) {
+  document.getElementById(groupId).addEventListener("click", (e) => {
+    const b = e.target.closest("button[data-" + attr + "]"); if (!b) return;
+    setter(b.dataset[attr]); pickMsg.textContent = "";
+    document.querySelectorAll("#" + groupId + " button").forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
+    document.getElementById(labelId).textContent = b.dataset[attr];
+  });
+}
+pick("colour-opts", "colour", (v) => (colour = v), "colour-picked");
+pick("size-opts", "size", (v) => (size = v), "size-picked");
 
-document.getElementById("add-to-cart").addEventListener("click", () => { addToCart(); openCart(); });
-document.getElementById("buy-now").addEventListener("click", () => { if (qty === 0) addToCart(); openCart(); document.getElementById("checkout").focus(); });
+document.getElementById("add-to-cart").addEventListener("click", () => { if (addToCart()) openCart(); });
+document.getElementById("buy-now").addEventListener("click", () => { if (addToCart()) { openCart(); document.getElementById("checkout").focus(); } });
 document.getElementById("cart-open").addEventListener("click", openCart);
 document.getElementById("cart-close").addEventListener("click", closeCart);
 overlay.addEventListener("click", closeCart);
 document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeCart(); });
 document.getElementById("cart-body").addEventListener("click", (e) => {
   const q = e.target.dataset.q; if (!q) return;
-  qty = q === "remove" ? 0 : Math.min(10, Math.max(0, qty + parseInt(q, 10)));
+  const i = parseInt(e.target.dataset.i, 10); const l = lines[i]; if (!l) return;
+  if (q === "remove") lines.splice(i, 1);
+  else { l.q = Math.min(10, l.q + parseInt(q, 10)); if (l.q <= 0) lines.splice(i, 1); }
   saveCart(); renderCart();
 });
 document.getElementById("checkout").addEventListener("click", () => {
