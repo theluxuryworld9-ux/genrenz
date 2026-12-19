@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=2">
+  <link rel="stylesheet" href="styles.css?v=3">
 </head>
 <body>
   <div class="announcement">INDEPENDENT STREETWEAR · MADE FOR THE NEXT GENERATION</div>
@@ -17,7 +17,7 @@
     <nav class="desktop-nav" aria-label="Main navigation">
       <a href="#shop">SHOP</a><a href="#story">OUR STORY</a><a href="#contact">CONTACT</a>
     </nav>
-    <a class="bag-link" href="#shop">EXPLORE <span>↗</span></a>
+    <button type="button" class="bag-link cart-toggle" id="cart-open" aria-label="Open cart">CART (<span id="cart-count">0</span>)</button>
   </header>
 
   <main>
@@ -59,7 +59,7 @@
           <h3>Acid Wash Oversized Tee</h3>
           <p class="product-price">₹1,299</p>
           <p class="product-description">Oversized streetwear T-shirt with an acid wash finish, a “G” mark on the chest and the “No Days Off” graphic across the back.</p>
-          <button type="button" class="button button-dark" data-product="Acid Wash Oversized Tee">ENQUIRE ON WHATSAPP <span>↗</span></button>
+          <div class="buy-actions"><button type="button" class="button button-dark" id="buy-now">BUY NOW <span>↗</span></button><button type="button" class="button button-outline" id="add-to-cart">ADD TO CART <span>+</span></button></div>
         </div>
       </article>
     </section>
@@ -77,6 +77,12 @@
   </main>
 
   <footer><a class="wordmark" href="#">GENRENZ<span>®</span></a><p>© 2026 GENRENZ. INDEPENDENT BY DESIGN.</p><a href="#top">BACK TO TOP ↑</a></footer>
-  <script src="script.js?v=2"></script>
+  <div class="cart-overlay" id="cart-overlay" hidden></div>
+  <aside class="cart-drawer" id="cart-drawer" aria-label="Shopping cart" aria-hidden="true">
+    <div class="cart-head"><h2>YOUR CART</h2><button type="button" id="cart-close" aria-label="Close cart">✕</button></div>
+    <div class="cart-body" id="cart-body"></div>
+    <div class="cart-foot"><div class="cart-total"><span>TOTAL</span><strong id="cart-total">₹0</strong></div><button type="button" class="button button-dark" id="checkout">CHECKOUT <span>↗</span></button><p class="cart-msg" id="cart-msg" role="status"></p></div>
+  </aside>
+  <script src="script.js?v=3"></script>
 </body>
 </html>
