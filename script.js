@@ -1,5 +1,13 @@
 const mainPhoto = document.getElementById("gallery-main");
 const thumbs = document.querySelectorAll(".gallery-thumb");
+const FRONT = { "Black": "front-black.jpg", "Navy Blue": "front-navy-blue.jpg", "Bottle Green": "front-bottle-green.jpg", "Maroon": "front-maroon.jpg", "Olive Green": "front-olive-green.jpg" };
+function showColour(name) {
+  const f = document.getElementById("thumb-front");
+  f.dataset.src = FRONT[name];
+  f.dataset.alt = "GENRENZ Acid Wash Oversized Tee in " + name + ", front view";
+  document.getElementById("thumb-front-img").src = FRONT[name];
+  f.click();
+}
 
 thumbs.forEach((thumb) => {
   thumb.addEventListener("click", () => {
@@ -12,7 +20,7 @@ thumbs.forEach((thumb) => {
 
 // Set this to your payment link (e.g. a Razorpay payment page) to enable checkout.
 const CHECKOUT_URL = "";
-const PRODUCT = { name: "Acid Wash Oversized Tee", price: 1299, image: "IMG_4710.jpeg" };
+const PRODUCT = { name: "Acid Wash Oversized Tee", price: 1299, image: "front-olive-green.jpg" };
 const money = (n) => "₹" + n.toLocaleString("en-IN");
 let lines = [];
 try { const s = JSON.parse(localStorage.getItem("genrenz-cart-v2")); if (Array.isArray(s)) lines = s.filter((l) => l && l.c && l.s && l.q > 0); } catch (e) {}
@@ -30,7 +38,7 @@ function renderCart() {
   document.getElementById("cart-total").textContent = money(count() * PRODUCT.price);
   document.getElementById("checkout").disabled = lines.length === 0;
   document.getElementById("cart-body").innerHTML = lines.length === 0 ? '<p class="cart-empty">Your cart is empty.</p>' :
-    lines.map((l, i) => `<div class="cart-item"><img src="${PRODUCT.image}" alt="${PRODUCT.name}"><div><h3>${PRODUCT.name}</h3><p>${l.c} · ${l.s}<br>${money(PRODUCT.price)}</p><div class="qty"><button type="button" data-i="${i}" data-q="-1" aria-label="Decrease quantity">−</button><span>${l.q}</span><button type="button" data-i="${i}" data-q="1" aria-label="Increase quantity">+</button></div><button type="button" class="remove" data-i="${i}" data-q="remove">REMOVE</button></div></div>`).join("");
+    lines.map((l, i) => `<div class="cart-item"><img src="${FRONT[l.c] || PRODUCT.image}" alt="${PRODUCT.name} in ${l.c}"><div><h3>${PRODUCT.name}</h3><p>${l.c} · ${l.s}<br>${money(PRODUCT.price)}</p><div class="qty"><button type="button" data-i="${i}" data-q="-1" aria-label="Decrease quantity">−</button><span>${l.q}</span><button type="button" data-i="${i}" data-q="1" aria-label="Increase quantity">+</button></div><button type="button" class="remove" data-i="${i}" data-q="remove">REMOVE</button></div></div>`).join("");
 }
 function openCart() { drawer.classList.add("open"); drawer.setAttribute("aria-hidden", "false"); overlay.hidden = false; document.getElementById("cart-close").focus(); }
 function closeCart() { drawer.classList.remove("open"); drawer.setAttribute("aria-hidden", "true"); overlay.hidden = true; msg.textContent = ""; }
@@ -49,7 +57,7 @@ function pick(groupId, attr, setter, labelId) {
     document.getElementById(labelId).textContent = b.dataset[attr];
   });
 }
-pick("colour-opts", "colour", (v) => (colour = v), "colour-picked");
+pick("colour-opts", "colour", (v) => { colour = v; showColour(v); }, "colour-picked");
 pick("size-opts", "size", (v) => (size = v), "size-picked");
 
 document.getElementById("add-to-cart").addEventListener("click", () => { if (addToCart()) openCart(); });
